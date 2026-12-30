@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Local staging is explicit; CI is the normal OIDC release path.
+// Local staging is explicit; CI is the normal release path.
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
