@@ -1,6 +1,5 @@
 name: Release
 
-# Keep this filename: npm's trusted publisher is bound to release.yml.
 # CI stages verified bytes. Only a human npm maintainer can approve publication.
 on:
   pull_request:
@@ -81,12 +80,17 @@ jobs:
         with:
           name: npm-package
           path: release
-      - name: Stage exactly the verified tarball with OIDC
+      - name: Stage exactly the verified tarball
         env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           EXPECTED_SHA256: ${{ needs.verify.outputs.sha256 }}
         run: |
+          if [[ -z "${NODE_AUTH_TOKEN:-}" ]]; then
+            echo "::error::NPM_TOKEN is not set. Configure the repository secret before staging."
+            exit 1
+          fi
           shopt -s nullglob
           packages=(./release/*.tgz)
           test "${#packages[@]}" -eq 1
           echo "$EXPECTED_SHA256  ${packages[0]}" | sha256sum --check --strict
-          npm stage publish "${packages[0]}" --access public
+          npm stage publish "${packages[0]}" --access public --provenance
