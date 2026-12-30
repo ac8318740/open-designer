@@ -72,7 +72,7 @@ LICENSE                      – MIT
 
 ## Releasing
 
-See [RELEASING.md](./RELEASING.md). Bump `.claude-plugin/plugin.json`, run `npm run sync-version`, and merge the verified changes to `main` before tagging. CI builds, tests, packs, and stages the exact verified tarball with build provenance. A maintainer reviews and approves the npm stage with 2FA before the package becomes public.
+See [RELEASING.md](./RELEASING.md). Bump `.claude-plugin/plugin.json`, run `npm run sync-version`, and merge the verified changes to `main` before tagging. CI builds, tests, packs, and stages the exact verified tarball with OIDC. A maintainer reviews and approves the npm stage with 2FA before the package becomes public.
 
 ## License
 
