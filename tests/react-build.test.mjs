@@ -50,7 +50,9 @@ write(
   `import { Card } from "@ds/card";
 import notebook from "../../../.acstack/maps/demo/elements/notebook/notebook.json";
 export default function Page() {
-  return <main><Card {...notebook} /></main>;
+  const labels = new Map(notebook.tags.map(tag => [tag, tag]));
+  const tags = [...new Set([...labels.values()])];
+  return <main aria-label={tags.join(', ')}><Card {...notebook} /></main>;
 }
 `,
 );
@@ -59,7 +61,8 @@ write(
   '.open-designer/designs/home/03-bad.tsx',
   `import { Card } from "@ds/card";
 export default function Page() {
-  return <Card title={1} tags={[]} />;
+  const label = new Map<string, string>().get('missing');
+  return <Card title={1} tags={[label.trim()]} />;
 }
 `,
 );
@@ -156,7 +159,9 @@ test('finalize type-checks the chosen React variants only', async () => {
   const chosen = (variantId) => ({ pages: { home: { variantId } } });
   assert.equal(await typecheckChosen(data, 'home', index, chosen('01')), null);
   assert.equal(await typecheckChosen(data, 'home', index, chosen('02')), null);
-  assert.match(await typecheckChosen(data, 'home', index, chosen('03')), /Type check failed:[\s\S]*03-bad\.tsx[\s\S]*number/);
+  const error = await typecheckChosen(data, 'home', index, chosen('03'));
+  assert.match(error, /Type check failed:[\s\S]*03-bad\.tsx[\s\S]*number/);
+  assert.match(error, /TS18048: 'label' is possibly 'undefined'/);
 });
 
 let proc;

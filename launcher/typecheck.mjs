@@ -40,6 +40,7 @@ if (config) {
 const options = {
   strict: true,
   skipLibCheck: true,
+  target: ts.ScriptTarget.ES2020, // Match the preview unless the shipped app specifies a target.
   ...base,
   noEmit: true,
   jsx: ts.JsxEmit.ReactJSX,

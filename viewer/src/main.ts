@@ -1392,8 +1392,7 @@ async function finalizePage(): Promise<void> {
     const variantLabel = activeVariant.label ?? activeVariant.id;
     showToast(`Finalized – ${pageLabel} is ${variantLabel}. Run the integration skill to port it.`);
   } catch (err) {
-    console.error(err);
-    showToast(`Finalize failed: ${(err as Error).message}`);
+    showFinalizeError(err);
   }
 }
 
@@ -1424,9 +1423,24 @@ async function finalizeAllPages(): Promise<void> {
     const count = Object.keys(allPages).length;
     showToast(`Finalized ${count} page${count === 1 ? "" : "s"}.`);
   } catch (err) {
-    console.error(err);
-    showToast(`Finalize failed: ${(err as Error).message}`);
+    showFinalizeError(err);
   }
+}
+
+function showFinalizeError(err: unknown): void {
+  console.error(err);
+  const dialog = document.createElement("dialog");
+  dialog.className = "od-modal-dialog";
+  dialog.setAttribute("aria-label", "Finalize failed");
+  dialog.innerHTML = `
+    <h2>Finalize failed</h2>
+    <p tabindex="0" style="white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow: auto"></p>
+    <form method="dialog" class="od-modal-actions"><button autofocus>Close</button></form>`;
+  dialog.querySelector("p")!.textContent = err instanceof Error ? err.message : String(err);
+  dialog.addEventListener("keydown", (event) => event.stopPropagation());
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.appendChild(dialog);
+  dialog.showModal();
 }
 
 // Show a modal listing every variant and select/toggle tweak that will drop
