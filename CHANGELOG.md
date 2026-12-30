@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- **React Finalize.** Finalize now uses the preview's ES2020 target unless the app specifies one. A scrollable dialog keeps validation errors visible until you dismiss them (#13).
+
 ## 0.8.0
 
 - **React design systems.** A design system with `framework: "react"` builds `.tsx` pages with esbuild and the project's own Tailwind, so the winning code lifts into the app (#10).
