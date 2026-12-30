@@ -17,9 +17,8 @@ function npmParserPath() {
 
 test('the actual staging shell passes its verified tarball as a local file to npm', async () => {
   const workflow = await readFile(join(root, '.github/workflows/release.yml'), 'utf8');
-  const [before, step] = workflow.split('- name: Stage exactly the verified tarball');
-  assert.doesNotMatch(before, /secrets\.NPM_TOKEN/);
-  assert.ok(step.includes('NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}'));
+  assert.doesNotMatch(workflow, /NPM_TOKEN|NODE_AUTH_TOKEN/);
+  const step = workflow.split('- name: Stage exactly the verified tarball with OIDC')[1];
   const script = step.split('        run: |\n')[1].replace(/^          /gm, '');
   const dir = await mkdtemp(join(tmpdir(), 'open-designer-stage-path-'));
   try {
@@ -40,20 +39,15 @@ test('the actual staging shell passes its verified tarball as a local file to np
       assert.deepEqual(args.slice(3), ['--access', 'public', '--provenance']);
     `;
     await writeFile(join(dir, 'bin/npm'), shim, { mode: 0o755 });
-    const stage = (token) => spawnSync('bash', ['-e', '-c', script], {
+    const result = spawnSync('bash', ['-e', '-c', script], {
       cwd: dir,
       encoding: 'utf8',
       env: {
-        NODE_AUTH_TOKEN: token,
         PATH: `${join(dir, 'bin')}:${process.env.PATH}`,
         EXPECTED_SHA256: createHash('sha256').update(contents).digest('hex'),
         EXPECTED_TARBALL: tarball,
       },
     });
-    const missing = stage('');
-    assert.equal(missing.status, 1);
-    assert.match(missing.stdout, /NPM_TOKEN is not set/);
-    const result = stage('fixture');
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
     assert.match(result.stdout, /\.tgz: OK/);
   } finally {

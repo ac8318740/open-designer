@@ -18,7 +18,7 @@ The version lives in `.claude-plugin/plugin.json`. Run `npm run sync-version` to
     ```
 
     Alternatively, dispatch the Release workflow on `main`. Tag runs reject a version mismatch or a commit outside `main` history.
-4. CI uploads the tested tarball. A separate job downloads that same immutable workflow artifact, verifies its SHA-256 against the build job's output, and runs `npm stage publish <tarball> --access public --provenance`. Only the staging step receives `NPM_TOKEN`. Its job uses `id-token: write` for build provenance.
+4. CI uploads the tested tarball. A separate job downloads that same immutable workflow artifact, verifies its SHA-256 against the build job's output, and runs `npm stage publish <tarball> --access public --provenance`. Only this job receives `id-token: write`; it never rebuilds or directly publishes the package.
 5. An npm maintainer reviews and approves the stage in npm's web interface, or with a logged-in CLI and 2FA:
 
     ```sh
@@ -27,15 +27,15 @@ The version lives in `.claude-plugin/plugin.json`. Run `npm run sync-version` to
     npm stage approve <stage-id>
     ```
 
-    Review package contents, version, source commit, and provenance before approval. A successful CI stage is not a public release; installation instructions for the new version work only after approval. If a stage already exists for the version, inspect it before retrying or changing the version.
+    Review package contents, version, source commit, and provenance before approval. OIDC can stage, but cannot approve. A successful CI stage is not a public release; installation instructions for the new version work only after approval. If a stage already exists for the version, inspect it before retrying or changing the version.
 
-## npm staging credentials
+## Trusted-publisher setup
 
 The workflow uses Node 24 and npm 11.19.0. Staging requires npm 11.15.0 or later and Node 22.14.0 or later; the standalone viewer keeps its Node 18 minimum.
 
-In the npm package settings, verify that no trusted publisher matches this repository's `release.yml`. Remove that connection before token-based staging. Otherwise npm can use the workflow identity instead of the token owner. Keep `id-token: write` for provenance.
+In the `open-designer-viewer` settings on npmjs.com, select GitHub Actions and enter `ac8318740/open-designer` with workflow filename `release.yml`. Leave the environment blank. Keep both direct publishing and dist-tag management disabled. Staging needs no stored npm token.
 
-Create a granular npm access token with read and write access only to `open-designer-viewer`. Leave Bypass 2FA disabled. Store it as the GitHub Actions repository secret `NPM_TOKEN` and rotate it before expiry. The token owner submits the stage. A maintainer approves it separately with 2FA.
+The package already exists, so reusing it requires no first-package bootstrap. The repository cannot prove or change npm account permissions: an owner must verify the trusted publisher and human maintainer's 2FA access before the first staging run. A new package would require separate npm setup; this release does not create one.
 
 See npm's [staged publishing guide](https://docs.npmjs.com/staged-publishing/) and [`npm stage` reference](https://docs.npmjs.com/cli/v11/commands/npm-stage/).
 
